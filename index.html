@@ -1,31 +1,51 @@
 <!DOCTYPE html>
+<!-- Menentukan dokumen HTML5 -->
 <html lang="en">
+<!-- Elemen root dokumen, atribut lang memberi tahu bahasa konten -->
 <head>
+    <!-- Kepala dokumen: metadata, judul, dan link ke resource eksternal -->
     <meta charset="UTF-8">
+    <!-- Menetapkan encoding karakter dokumen ke UTF-8 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Mengatur viewport untuk membuat tata letak responsif di perangkat mobile -->
     <title>Peta Interaktif Flores Timur</title>
+    <!-- Judul halaman yang tampil di tab browser -->
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <!-- Membawa style resmi Leaflet untuk tampilan peta dan control -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet-search@3.0.2/dist/leaflet-search.min.css" />
+    <!-- Style untuk plugin pencarian Leaflet -->
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap dipakai untuk layout, modal, navbar, dan komponen UI lainnya -->
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Ikon vektor dari Bootstrap untuk digunakan pada navbar, modal, dll -->
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Preconnect membantu mempercepat pemanggilan font Google -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Preconnect tambahan untuk domain font, dengan atribut crossorigin -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Memuat font Inter dengan beberapa bobot, digunakan untuk tipografi halaman -->
 
     <style>
+        /* Styling global layout tubuh dokumen */
         html, body { height: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        /* Menjadikan body flex agar peta dapat mengisi ruang vertikal secara dinamis
+           font-family menggunakan Inter, background memberi warna netral */
         #map { flex-grow: 1; width: 100%; }
+        /* Kontainer peta mengisi sisa ruang vertikal dan lebar penuh */
         .navbar { box-shadow: 0 2px 4px rgba(0,0,0,.05); }
+        /* Menambahkan bayangan halus pada navbar agar tampak terangkat */
         #infoModalBody p { font-size: 1.1rem; }
+        /* Menyesuaikan ukuran tulisan di body modal info */
         #infoModalBody i { margin-right: 10px; }
+        /* Memberi jarak antara ikon dan teks di modal info */
 
         /* --- Unified Control Styling --- */
         .leaflet-bar, .leaflet-control-layers, .leaflet-control-search, .leaflet-control-legend {
@@ -33,15 +53,19 @@
             box-shadow: 0 1px 5px rgba(0,0,0,0.25) !important;
             border: 1px solid #ddd !important;
         }
+        /* Menyatukan tampilan control Leaflet agar seragam:
+           radius, bayangan, dan border lebih rapi */
         .leaflet-control-search, .leaflet-control-legend {
             margin-top: 10px;
         }
+        /* Menambahkan margin atas pada control tertentu agar tidak berhimpitan */
         .leaflet-control-search .search-input {
             border-radius: 4px;
             border: 1px solid #ccc;
             padding: 5px 25px 5px 5px;
             transition: width 0.2s ease;
         }
+        /* Styling input pencarian: radius, padding, transisi lebar */
 
         /* Custom Legend Control */
         .leaflet-control-legend-button {
@@ -49,29 +73,45 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='currentColor' class='bi bi-card-list' viewBox='0 0 16 16'%3E%3Cpath d='M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z'/%3E%3Cpath d='M5 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 5 8zm0-2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0 5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-1-5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zM4 8a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 2.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z'/%3E%3C/svg%3E");
             background-size: 22px 22px; background-position: center; background-repeat: no-repeat; cursor: pointer;
         }
+        /* Tombol legenda menggunakan SVG inline sebagai ikon, ukuran dan pointer disetel */
         .leaflet-control-legend-panel { display: none; padding: 10px; width: 220px; }
+        /* Panel legenda default disembunyikan, diberi padding dan lebar tetap */
         .leaflet-control-legend.expanded .leaflet-control-legend-panel { display: block; }
+        /* Saat container mendapat kelas expanded, panel ditampilkan */
         .leaflet-control-legend.expanded .leaflet-control-legend-button { border-bottom: 1px solid #ddd; }
+        /* Gaya tombol ketika panel terbuka */
         
         /* Legend Content Styling */
         .legend-main-title { margin: 0 0 8px; text-align: center; font-weight: 700; font-size: 1.1rem; color: #333; }
+        /* Judul utama legenda */
         .legend-subtitle { margin: 10px 0 8px; font-weight: 500; font-size: 1rem; color: #555; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+        /* Subjudul untuk setiap kelompok legenda */
         .legend-item { display: flex; align-items: center; margin-bottom: 5px; font-size: 0.9rem; }
+        /* Item legenda menata ikon dan teks secara horizontal */
         .legend-item i { width: 18px; height: 18px; margin-right: 8px; border: 1px solid #ccc; opacity: 0.9; }
+        /* Kotak ikon setiap item legenda */
         .legend-item i.line-symbol { height: 5px; border: none; }
+        /* Jika simbol garis dipakai, ubah tinggi agar terlihat seperti garis */
     </style>
 </head>
 <body>
 
+<!-- Navbar atas -->
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <!-- Container navbar untuk tata letak responsif -->
   <div class="container-fluid">
+    <!-- Brand atau judul peta -->
     <a class="navbar-brand fw-bold" href="#"><i class="bi bi-map-fill me-2"></i>Peta Flores Timur</a>
+    <!-- Tombol toggler untuk collapse navbar pada layar kecil -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
+    <!-- Bagian collapse berisi item navbar -->
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto">
+        <!-- Menu di sebelah kanan navbar -->
         <li class="nav-item">
+          <!-- Link yang membuka modal about -->
           <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">
             <i class="bi bi-info-circle me-1"></i>Tentang
           </a>
@@ -81,18 +121,24 @@
   </div>
 </nav>
 
+<!-- Elemen tempat peta Leaflet dirender -->
 <div id="map"></div>
 
 <!-- Info Modal -->
 <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+  <!-- Dialog modal terpusat -->
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
+      <!-- Header modal -->
       <div class="modal-header">
         <h5 class="modal-title" id="infoModalLabel">Detail</h5>
+        <!-- Tombol tutup modal -->
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
+      <!-- Body modal tempat isi detail dinamis dimasukkan -->
       <div class="modal-body" id="infoModalBody"></div>
       <div class="modal-footer">
+        <!-- Tombol footer menutup modal -->
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
@@ -101,6 +147,7 @@
 
 <!-- About Modal -->
 <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+  <!-- Dialog modal tentang peta -->
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -108,6 +155,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
+        <!-- Deskripsi singkat proyek dan kredit pembuat -->
         <p>Peta Web Interaktif ini menampilkan data geografis wilayah Kabupaten Flores Timur. Menggunakan Leaflet.js dan Bootstrap 5.</p>
         <p class="mt-3">Dibuat oleh Naufal Rakka Putra Hamijaya - 24/545428/SV/25682</p>
       </div>
@@ -120,49 +168,74 @@
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Memuat library Leaflet untuk peta interaktif -->
 <script src="https://unpkg.com/leaflet-search@3.0.2/dist/leaflet-search.min.js"></script>
+<!-- Plugin pencarian lokasi untuk Leaflet -->
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bundle Bootstrap yang menyertakan Popper untuk modal dan komponen lainnya -->
 
 <script>
-    // --- Basemaps --- 
+    // --- Basemaps ---
+    // Mendefinisikan layer tile dasar yang dapat dipilih pengguna
     var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+    // OpenStreetMap standard tiles
     var positron = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 20 });
+    // Basemap terang dari CARTO
     var darkMatter = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 20 });
+    // Basemap gelap dari CARTO
     var imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' });
+    // Tile citra satelit dari Esri
 
     // Initialize the map
     var map = L.map('map', { center: [-8.4, 122.9], zoom: 10, layers: [positron], zoomControl: false });
+    // Membuat instance peta pada div dengan id map
+    // center menentukan koordinat awal dan zoom adalah tingkat pembesaran
+    // layers menetapkan layer default yang ditampilkan saat inisialisasi
+    // zoomControl diset false untuk menempatkan kontrol zoom secara manual nanti
     map.createPane('polygonPane').style.zIndex = 390;
+    // Membuat pane khusus untuk objek polygon agar zIndex dan urutan rendering dapat dikontrol
 
     // --- Modal Logic ---
     var infoModal = new bootstrap.Modal(document.getElementById('infoModal'));
+    // Membuat instance Bootstrap modal agar dapat dikontrol lewat JavaScript
     function showModal(title, bodyHtml) {
         document.getElementById('infoModalLabel').innerText = title;
+        // Mengatur teks judul modal
         document.getElementById('infoModalBody').innerHTML = bodyHtml;
+        // Mengisi body modal dengan HTML dinamis
         infoModal.show();
+        // Menampilkan modal
     }
 
-    // --- Overlay Layers --- 
+    // --- Overlay Layers ---
     var overlayMaps = {};
+    // Objek penampung layer overlay untuk digunakan pada control layer
 
     // Batas Kecamatan
     function getColor(p) { return p > 30000 ? '#9C4221' : p > 15000 ? '#C16B42' : '#E59866'; }
+    // Fungsi utilitas untuk memilih warna fill berdasarkan jumlah penduduk p
     function styleKecamatan(f) { return { fillColor: getColor(f.properties.Penduduk), weight: 1, opacity: 1, color: 'white', fillOpacity: 0.8 }; }
+    // Fungsi style untuk setiap fitur kecamatan, membaca properti Penduduk
     function onEachKecamatanFeature(f, l) {
         var p = f.properties;
         if (p && p.WADMKC) {
             l.bindTooltip(p.WADMKC, { sticky: true });
+            // Mengikat tooltip yang menampilkan nama kecamatan saat pointer hover
             l.on('click', e => {
                 var body = `<p><i class="bi bi-geo-alt-fill text-primary"></i> <strong>Kecamatan:</strong> ${p.WADMKC}</p><p><i class="bi bi-people-fill text-primary"></i> <strong>Jumlah Penduduk:</strong> ${p.Penduduk.toLocaleString('id-ID')}</p>`;
+                // Mempersiapkan HTML detail untuk modal termasuk format angka lokal
                 showModal(p.WADMKC, body);
+                // Memanggil modal dengan judul nama kecamatan
             });
         }
     }
     fetch('data/batas_kecamatan.geojson').then(r => r.json()).then(d => {
         var kecamatanLayer = L.geoJSON(d, { style: styleKecamatan, pane: 'polygonPane', onEachFeature: onEachKecamatanFeature });
+        // Membuat layer GeoJSON untuk batas kecamatan: menerapkan style dan fungsi event
         overlayMaps["Batas Kecamatan"] = kecamatanLayer.addTo(map);
+        // Menambahkan layer ke peta dan menyimpan referensi ke overlayMaps
 
         // Initialize Search Control after the layer is created
         var searchControl = new L.Control.Search({
@@ -174,8 +247,11 @@
             textPlaceholder: 'Cari Kecamatan...',
             position: 'topright'
         });
+        // Membuat kontrol pencarian yang mencari properti WADMKC pada layer kecamatan
         searchControl.on('search:locationfound', (e) => e.layer.fire('click'));
+        // Saat hasil pencarian ditemukan, memicu event click pada feature sehingga modal tampil
         map.addControl(searchControl);
+        // Menambahkan kontrol pencarian ke peta
     });
 
     // Jalan
@@ -186,78 +262,105 @@
             default: return { color: '#666666', weight: 1.5 };
         }
     }
+    // Fungsi style untuk fitur jalan berdasarkan atribut NAMA_UNSUR
     function onEachJalanFeature(f, l) {
         var p = f.properties;
         if (p && p.NAMA_UNSUR) {
             l.on('click', e => showModal('Detail Jalan', `<p><i class="bi bi-sign-turn-right-fill text-primary"></i> <strong>Klasifikasi:</strong> ${p.NAMA_UNSUR}</p>`));
+            // Ketika fitur jalan diklik, tampilkan modal dengan klasifikasi jalan
         }
     }
     fetch('data/jalan.geojson').then(r => r.json()).then(d => {
         overlayMaps["Jalan"] = L.geoJSON(d, { style: getJalanStyle, onEachFeature: onEachJalanFeature }).addTo(map);
+        // Memuat geojson jalan, menerapkan style dan event, menambahkan ke overlayMaps dan peta
     });
 
     // Sungai
     var sungaiStyle = { "color": "#3498db", "weight": 2, "opacity": 0.8 };
+    // Konfigurasi style sederhana untuk layer sungai
     function onEachSungaiFeature(f, l) {
         l.on('click', e => showModal('Detail Sungai', `<p><i class="bi bi-water text-primary"></i> Ini adalah bagian dari layer sungai.</p>`));
+        // Event klik menampilkan modal contoh. Dapat diperluas untuk detail lebih spesifik
     }
     fetch('data/sungai.geojson').then(r => r.json()).then(d => {
         overlayMaps["Sungai"] = L.geoJSON(d, { style: sungaiStyle, onEachFeature: onEachSungaiFeature }).addTo(map);
+        // Memuat geojson sungai dan menambahkannya ke peta serta overlayMaps
     });
 
     // Toponimi
     var toponimiMarkerOptions = { radius: 6, fillColor: "#007bff", color: "#ffffff", weight: 1.5, opacity: 1, fillOpacity: 0.9 };
+    // Opsi simbol untuk titik toponimi, menggunakan circleMarker agar konsisten ukuran di semua zoom
     function onEachToponimiFeature(f, l) {
         var p = f.properties;
         if (p && p.TOPONIMI) {
             l.bindTooltip(p.TOPONIMI);
+            // Tooltip menampilkan nama toponimi saat hover
             l.on('click', () => showModal(p.TOPONIMI, `<p><i class="bi bi-pin-map-fill text-primary"></i> <strong>Lokasi:</strong> ${p.TOPONIMI}</p>`));
+            // Klik menampilkan modal dengan nama lokasi
         }
     }
     fetch('data/toponimi.geojson').then(r => r.json()).then(d => {
         overlayMaps["Toponimi"] = L.geoJSON(d, { pointToLayer: (f, l) => L.circleMarker(l, toponimiMarkerOptions), onEachFeature: onEachToponimiFeature }).addTo(map);
+        // Memuat titik toponimi sebagai circleMarker menggunakan opsi yang sudah didefinisikan
     });
 
     // --- Controls ---
     var baseMaps = { "Peta Terang": positron, "Peta Gelap": darkMatter, "Citra Satelit": imagery, "OpenStreetMap": osm };
+    // Objek baseMaps untuk control layer base
     setTimeout(() => {
         L.control.layers(baseMaps, overlayMaps, { collapsed: true, position: 'topright' }).addTo(map);
     }, 1500);
+    // Menambahkan control switch layer ke peta setelah delay singkat sehingga overlayMaps sudah terisi
+    // Delay membantu memastikan layer async yang dimuat lewat fetch sudah disiapkan
 
     L.control.zoom({ position: 'topright' }).addTo(map);
+    // Menambahkan kontrol zoom secara eksplisit pada posisi topright
 
     // Custom Legend Control
     L.Control.Legend = L.Control.extend({
         options: { position: 'topright' },
         onAdd: function(map) {
             var container = L.DomUtil.create('div', 'leaflet-control-legend');
+            // Membuat container utama untuk kontrol legenda
             var button = L.DomUtil.create('div', 'leaflet-control-legend-button', container);
+            // Tombol ikon untuk legenda
             var panel = L.DomUtil.create('div', 'leaflet-control-legend-panel', container);
+            // Panel isi legenda yang disembunyikan secara default
 
             panel.innerHTML = '<h4 class="legend-main-title">Legenda</h4>';
+            // Menambahkan judul utama ke panel
             panel.innerHTML += '<h5 class="legend-subtitle">Jumlah Penduduk</h5>';
+            // Subjudul untuk kelompok legenda jumlah penduduk
             var grades = [0, 15001, 30001];
             var labels = ["&le; 15.000", "15.001 - 30.000", "&gt; 30.000"];
             for (var i = 0; i < grades.length; i++) {
                 panel.innerHTML += '<div class="legend-item"><i style="background:' + getColor(grades[i]) + '"></i> ' + labels[i] + '</div>';
             }
+            // Loop untuk menambahkan item legenda warna berdasarkan rentang penduduk
+            // getColor dipanggil untuk setiap nilai ambang untuk memastikan konsistensi warna
 
             panel.innerHTML += '<h5 class="legend-subtitle">Jalan</h5>';
             var jalanTypes = {'Jalan Propinsi': '#d95f02','Jalan Kabupaten': '#7570b3','Jalan Lain': '#666666'};
             for (var type in jalanTypes) {
                 panel.innerHTML += '<div class="legend-item"><i class="line-symbol" style="background:' + jalanTypes[type] + '"></i> ' + type + '</div>';
             }
+            // Menambahkan legenda untuk klasifikasi jalan dengan simbol garis kecil
 
             panel.innerHTML += '<h5 class="legend-subtitle">Sungai</h5>';
             panel.innerHTML += '<div class="legend-item"><i class="line-symbol" style="background:#3498db;"></i> Sungai</div>';
+            // Menambahkan entri legenda untuk sungai
 
             L.DomEvent.on(container, 'mouseover', () => L.DomUtil.addClass(container, 'expanded'));
+            // Saat kursor masuk ke area control, tambahkan kelas expanded untuk menampilkan panel
             L.DomEvent.on(container, 'mouseout', () => L.DomUtil.removeClass(container, 'expanded'));
+            // Saat kursor keluar, hapus kelas sehingga panel tersembunyi lagi
             L.DomEvent.disableClickPropagation(container);
+            // Mencegah klik pada control memicu event peta di belakangnya
             return container;
         }
     });
     new L.Control.Legend().addTo(map);
+    // Inisialisasi dan tambahkan kontrol legenda kustom ke peta
 
 </script>
 
